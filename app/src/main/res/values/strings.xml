@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Anomah Tor</string>
+    <string name="app_version_label">Version MA002</string>
+    <string name="creator_signature">Build by Mahi Muhtasim</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_tor_name">Tor Onion Network</string>
+    <string name="channel_tor_desc">Live Tor circuit status, bootstrap progress, and New Identity control</string>
+    <string name="channel_media_name">Background Media</string>
+    <string name="channel_media_desc">Audio and video playback controls for active browser tabs</string>
+    <string name="channel_downloads_name">Tor Downloads</string>
+    <string name="channel_downloads_desc">Files downloaded safely over the Tor network</string>
+
+    <!-- Accessibility & Actions -->
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_forward">Navigate forward</string>
+    <string name="cd_home">Home new tab</string>
+    <string name="cd_tabs">Open tab switcher</string>
+    <string name="cd_new_identity">New Tor Identity</string>
+    <string name="cd_more_menu">More browser options</string>
+    <string name="cd_shield_badge">Privacy Shield status</string>
+    <string name="cd_security_lock">Connection security indicator</string>
+    <string name="cd_reload_stop">Reload or stop loading</string>
+    <string name="cd_anomah_emblem">Anomah Tor emblem</string>
+</resources>

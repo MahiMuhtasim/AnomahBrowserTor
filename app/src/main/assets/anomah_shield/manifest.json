@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "Anomah Shield",
+  "version": "1.0.3",
+  "description": "Built-in Tor SOCKS5 proxy enforcement, tracker, telemetry, and query-param privacy shield for Anomah Tor.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "anomah-shield@anomahtor.app",
+      "strict_min_version": "109.0"
+    }
+  },
+  "permissions": [
+    "proxy",
+    "webRequest",
+    "webRequestBlocking",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

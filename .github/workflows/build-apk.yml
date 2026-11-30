@@ -1,0 +1,87 @@
+name: Build Anomah Tor APK & AAB
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
+
+      - name: Prepare signing keystores
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          if [ ! -f my-upload-key.jks ]; then
+            keytool -genkeypair -v -keystore my-upload-key.jks \
+              -storepass "${{ secrets.STORE_PASSWORD || 'anomah_ci_release_key' }}" \
+              -alias upload \
+              -keypass "${{ secrets.KEY_PASSWORD || 'anomah_ci_release_key' }}" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Anomah Tor,O=Mahi Muhtasim,C=BD"
+          fi
+
+      - name: Build Signed Release APK & AAB
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD || 'anomah_ci_release_key' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'anomah_ci_release_key' }}
+        run: |
+          gradle assembleRelease bundleRelease --no-daemon
+
+      - name: Build Debug APK
+        run: |
+          gradle assembleDebug --no-daemon
+
+      - name: Package output artifacts
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/Anomah-Tor-MA002-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/Anomah-Tor-MA002-debug.apk
+          cp app/build/outputs/bundle/release/app-release.aab dist/Anomah-Tor-MA002-release.aab
+          ls -lh dist/
+
+      - name: Upload APK & AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anomah-Tor-MA002-builds
+          path: dist/*
+
+      - name: Publish GitHub Release on Tag or Main Push
+        if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'MA002-latest' }}
+          name: "Anomah Tor MA002"
+          body: "Automated build of Anomah Tor (Version MA002) by Mahi Muhtasim. Install Anomah-Tor-MA002-release.apk directly on Android."
+          files: |
+            dist/Anomah-Tor-MA002-release.apk
+            dist/Anomah-Tor-MA002-release.aab
